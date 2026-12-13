@@ -15,11 +15,14 @@ const Booking = require('./models/Booking');
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/event-booking';
 const DAY = 24 * 60 * 60 * 1000;
 
-/** A date `days` from now at the given local hour. */
+// Sample events are scheduled in Indian Standard Time regardless of the server's time zone.
+const IST_OFFSET_MINUTES = 330;
+
+/** A date `days` from now at the given hour (IST). */
 function daysFromNow(days, hour = 19) {
   const d = new Date(Date.now() + days * DAY);
-  d.setHours(hour, 0, 0, 0);
-  return d;
+  d.setUTCHours(0, 0, 0, 0);
+  return new Date(d.getTime() + (hour * 60 - IST_OFFSET_MINUTES) * 60 * 1000);
 }
 
 const ACCOUNTS = [
