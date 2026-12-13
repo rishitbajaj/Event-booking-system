@@ -7,6 +7,8 @@ const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret';
+// Integration suites make many auth calls from one IP; the limiter itself is tested explicitly.
+process.env.AUTH_RATE_LIMIT_MAX = process.env.AUTH_RATE_LIMIT_MAX || '10000';
 
 let mongoServer;
 
