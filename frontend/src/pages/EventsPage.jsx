@@ -42,11 +42,17 @@ export default function EventsPage() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 px-6 py-10 text-white shadow-lg sm:px-10">
-        <div className="absolute -top-16 -right-10 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-        <p className="relative text-sm font-semibold tracking-widest text-indigo-200 uppercase">Hi {user.name.split(' ')[0]} 👋</p>
-        <h1 className="relative mt-2 text-3xl font-extrabold sm:text-4xl">What are you going to next?</h1>
-        <p className="relative mt-2 max-w-xl text-indigo-100">Browse upcoming concerts, conferences, sports and theatre — then grab your seats before they’re gone.</p>
+      <section className="animate-rise pt-4 pb-2">
+        <p className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold tracking-widest text-white/70 uppercase ring-1 ring-white/10">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+          Hi {user.name.split(' ')[0]} 👋
+        </p>
+        <h1 className="mt-5 max-w-3xl font-display text-4xl leading-[1.05] font-extrabold tracking-tight text-white sm:text-6xl">
+          Your next <span className="text-gradient">unforgettable night</span> starts here.
+        </h1>
+        <p className="mt-4 max-w-xl text-base text-white/55 sm:text-lg">
+          Concerts, conferences, sports and theatre. Find the moment, grab your seats before they’re gone.
+        </p>
       </section>
 
       <EventFilters filters={filters} onChange={setFilters} onReset={() => setFilters(EMPTY_FILTERS)} />
