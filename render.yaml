@@ -1,0 +1,22 @@
+# Render Blueprint: deploys API + built React app as ONE web service.
+# Render dashboard -> New -> Blueprint -> pick this repo, then set MONGO_URI
+# (e.g. a free MongoDB Atlas cluster). JWT_SECRET is generated automatically.
+services:
+  - type: web
+    name: tixly
+    runtime: node
+    plan: free
+    buildCommand: npm --prefix backend ci && npm --prefix frontend ci && npm --prefix frontend run build
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1d
