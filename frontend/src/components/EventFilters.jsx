@@ -28,7 +28,7 @@ export default function EventFilters({ filters, onChange, onReset }) {
               aria-pressed={selected}
               onClick={() => toggleCategory(category)}
               className={`rounded-full px-3.5 py-1.5 text-sm font-medium capitalize transition ${
-                selected ? 'bg-indigo-600 text-white shadow' : 'bg-white/10 text-white/70 hover:bg-white/10'
+                selected ? 'bg-gradient-to-r from-violet-500 via-fuchsia-500 to-orange-400 text-white shadow-lg shadow-fuchsia-500/30' : 'bg-white/10 text-white/70 hover:bg-white/10'
               }`}
             >
               {categoryStyle(category).emoji} {category}

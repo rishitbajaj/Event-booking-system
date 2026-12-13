@@ -25,10 +25,10 @@ export function toDateTimeLocal(value) {
 
 /** Visual identity per category: emoji + Tailwind gradient classes. */
 export const CATEGORY_STYLES = {
-  concert: { emoji: '🎸', gradient: 'from-fuchsia-500 to-pink-500', chip: 'bg-fuchsia-100 text-fuchsia-700' },
-  conference: { emoji: '🎤', gradient: 'from-sky-500 to-indigo-500', chip: 'bg-sky-100 text-sky-700' },
-  sports: { emoji: '🏏', gradient: 'from-emerald-500 to-teal-500', chip: 'bg-emerald-100 text-emerald-700' },
-  theatre: { emoji: '🎭', gradient: 'from-amber-500 to-orange-500', chip: 'bg-amber-100 text-amber-700' },
+  concert: { emoji: '🎸', gradient: 'from-fuchsia-600 via-pink-500 to-orange-400', chip: 'bg-fuchsia-500/15 text-fuchsia-200' },
+  conference: { emoji: '🎤', gradient: 'from-indigo-600 via-sky-500 to-cyan-300', chip: 'bg-sky-500/15 text-sky-200' },
+  sports: { emoji: '🏏', gradient: 'from-teal-600 via-emerald-500 to-lime-300', chip: 'bg-emerald-500/15 text-emerald-200' },
+  theatre: { emoji: '🎭', gradient: 'from-rose-600 via-orange-500 to-amber-300', chip: 'bg-amber-500/15 text-amber-200' },
 };
 
 export const categoryStyle = (category) =>

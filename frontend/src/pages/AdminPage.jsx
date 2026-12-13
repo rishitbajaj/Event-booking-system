@@ -46,7 +46,7 @@ export default function AdminPage() {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-3xl font-extrabold text-white">Manage events</h1>
+          <h1 className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">Manage events</h1>
           <p className="text-white/55">
             {upcoming.length} upcoming · {totalSeats.toLocaleString('en-IN')} seats on sale
           </p>
