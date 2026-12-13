@@ -7,12 +7,29 @@ import { errorMessage } from '../api/client';
 
 const blank = { eventCode: '', name: '', venue: '', category: 'concert', dateTime: '', ticketPrice: '', seatsAvailable: '' };
 
+/** Converts form strings into the API's types (numbers, ISO date). */
+function toPayload(form) {
+  return {
+    eventCode: form.eventCode,
+    name: form.name,
+    venue: form.venue,
+    category: form.category,
+    dateTime: form.dateTime ? new Date(form.dateTime).toISOString() : '',
+    ticketPrice: form.ticketPrice === '' ? undefined : Number(form.ticketPrice),
+    seatsAvailable: form.seatsAvailable === '' ? undefined : Number(form.seatsAvailable),
+  };
+}
+
+/** Keeps only the keys whose value differs from the original (for partial updates). */
+function changedFields(payload, original) {
+  return Object.fromEntries(Object.entries(payload).filter(([key, value]) => value !== original[key]));
+}
+
 /** Create / edit form for an event (admin). When `event` is given, it edits. */
 export default function EventFormModal({ event, onSubmit, onClose }) {
   const editing = Boolean(event);
-  const [form, setForm] = useState(() =>
-    editing ? { ...event, dateTime: toDateTimeLocal(event.dateTime) } : blank,
-  );
+  const initial = editing ? { ...event, dateTime: toDateTimeLocal(event.dateTime) } : blank;
+  const [form, setForm] = useState(initial);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -22,17 +39,14 @@ export default function EventFormModal({ event, onSubmit, onClose }) {
     e.preventDefault();
     setSaving(true);
     setError('');
-    const payload = {
-      eventCode: form.eventCode,
-      name: form.name,
-      venue: form.venue,
-      category: form.category,
-      dateTime: form.dateTime ? new Date(form.dateTime).toISOString() : '',
-      ticketPrice: form.ticketPrice === '' ? undefined : Number(form.ticketPrice),
-      seatsAvailable: form.seatsAvailable === '' ? undefined : Number(form.seatsAvailable),
-    };
+    const payload = toPayload(form);
+    const body = editing ? changedFields(payload, toPayload(initial)) : payload;
+    if (editing && Object.keys(body).length === 0) {
+      onClose(); // nothing changed
+      return;
+    }
     try {
-      await onSubmit(payload);
+      await onSubmit(body);
     } catch (err) {
       setError(errorMessage(err));
       setSaving(false);

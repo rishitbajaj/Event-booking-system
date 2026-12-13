@@ -5,11 +5,9 @@ import { ticketCountError } from '../utils/eventRules';
 import { formatDateTime, formatPrice } from '../utils/format';
 import { errorMessage } from '../api/client';
 
-const MAX_PER_ORDER = 10;
-
 /** Lets the user choose a ticket count, shows the total and submits the booking. */
 export default function BookingModal({ event, onConfirm, onClose }) {
-  const maxSelectable = Math.max(1, Math.min(MAX_PER_ORDER, event.seatsAvailable));
+  const maxSelectable = Math.max(1, event.seatsAvailable);
   const [tickets, setTickets] = useState(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
