@@ -1,5 +1,6 @@
 const Event = require('../models/Event');
 const { ConflictError, NotFoundError } = require('../errors/AppError');
+const { cancelAllForEvent } = require('./bookingService');
 const { assertObjectId, escapeRegex } = require('../validators/common');
 const {
   validateNewEvent,
@@ -79,6 +80,7 @@ async function deleteEvent(id) {
   assertObjectId(id, 'event id');
   const event = await Event.findByIdAndDelete(id);
   if (!event) throw new NotFoundError('Event not found');
+  await cancelAllForEvent(event._id);
   return event;
 }
 
