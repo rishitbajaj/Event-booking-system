@@ -7,7 +7,8 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import EventCard from '../components/EventCard';
 import BookingModal from '../components/BookingModal';
-import EventFilters, { EMPTY_FILTERS, toSearchParams } from '../components/EventFilters';
+import EventFilters from '../components/EventFilters';
+import { EMPTY_FILTERS, toSearchParams } from '../utils/searchParams';
 import { EmptyState, ErrorBanner, Spinner } from '../components/ui';
 import useDebounce from '../hooks/useDebounce';
 

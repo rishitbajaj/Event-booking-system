@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EMPTY_FILTERS, toSearchParams } from './EventFilters';
+import { EMPTY_FILTERS, toSearchParams } from './searchParams';
 
 describe('toSearchParams', () => {
   it('drops empty filters', () => {
