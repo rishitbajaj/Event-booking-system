@@ -88,7 +88,7 @@ async function deleteEvent(id) {
 async function addSeats(id, body) {
   assertObjectId(id, 'event id');
   const seats = validateSeatsToAdd(body);
-  const event = await Event.findByIdAndUpdate(id, { $inc: { seatsAvailable: seats } }, { new: true });
+  const event = await Event.findByIdAndUpdate(id, { $inc: { seatsAvailable: seats } }, { returnDocument: 'after' });
   if (!event) throw new NotFoundError('Event not found');
   return event;
 }

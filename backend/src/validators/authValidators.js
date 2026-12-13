@@ -1,9 +1,8 @@
 const { ValidationError } = require('../errors/AppError');
+const { isNonEmptyString } = require('./common');
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 6;
-
-const isNonEmptyString = (value) => typeof value === 'string' && value.trim().length > 0;
 
 /** Validates and normalises a registration payload; throws ValidationError on bad input. */
 function validateRegistration(body = {}) {

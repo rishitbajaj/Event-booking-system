@@ -37,7 +37,7 @@ async function bookTickets(userId, eventId, body = {}) {
   const event = await Event.findOneAndUpdate(
     { _id: eventId, dateTime: { $gt: now }, seatsAvailable: { $gte: tickets } },
     { $inc: { seatsAvailable: -tickets } },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!event) await explainFailedReservation(eventId, tickets, now);
 
@@ -82,7 +82,7 @@ async function cancelBooking(userId, bookingId) {
   const cancelled = await Booking.findOneAndUpdate(
     { _id: booking._id, status: 'confirmed' },
     { status: 'cancelled', cancelledAt: now },
-    { new: true },
+    { returnDocument: 'after' },
   ).populate('event');
   if (!cancelled) throw new ConflictError('This booking is already cancelled');
 
