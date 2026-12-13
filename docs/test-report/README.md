@@ -11,8 +11,8 @@ The same suites run on every push in GitHub Actions (`.github/workflows/ci.yml`)
 
 | Suite | Test files | Tests | Result | Statements | Branches | Functions | Lines |
 |---|---|---|---|---|---|---|---|
-| Backend (Jest + Supertest + mongodb-memory-server) | 8 | **131** | ✅ all passing | 97.4% | 89.8% | 100% | **98.2%** |
-| Frontend (Vitest + React Testing Library) | 10 | **49** | ✅ all passing | 86.7% | 83.3% | 78.3% | **88.0%** |
+| Backend (Jest + Supertest + mongodb-memory-server) | 8 | **131** | ✅ all passing | 97.7% | 90.3% | 100% | **98.4%** |
+| Frontend (Vitest + React Testing Library) | 11 | **56** | ✅ all passing | 87.0% | 83.7% | 79.0% | **88.3%** |
 
 ## Backend suites
 
@@ -32,6 +32,7 @@ The same suites run on every push in GitHub Actions (`.github/workflows/ci.yml`)
 | Suite | What it proves |
 |---|---|
 | `eventRules.test.js` | When an event is bookable (sold out / started) and when a booking is cancellable; ticket-count validation. |
+| `sortEvents.test.js` | Sorting by date and by price (ascending or descending, with date as tie-breaker); the input array is not mutated. Written test-first. |
 | `searchParams.test.js` | Mapping filter state to API query params, including date-only → day bounds. |
 | `EventCard.test.jsx` | Book button calls back with the event, and is **disabled when sold out or started**. |
 | `BookingModal.test.jsx` | Ticket stepper is bounded by seats available; live total; typed values are validated; API errors are shown. |

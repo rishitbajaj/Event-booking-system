@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/rishitbajaj/Event-booking-system/actions/workflows/ci.yml/badge.svg)](https://github.com/rishitbajaj/Event-booking-system/actions/workflows/ci.yml)
 ![Backend tests](https://img.shields.io/badge/backend%20tests-131%20passing-brightgreen)
-![Frontend tests](https://img.shields.io/badge/frontend%20tests-49%20passing-brightgreen)
-![Coverage](https://img.shields.io/badge/backend%20line%20coverage-98%25-brightgreen)
+![Frontend tests](https://img.shields.io/badge/frontend%20tests-56%20passing-brightgreen)
+![Coverage](https://img.shields.io/badge/backend%20line%20coverage-98.4%25-brightgreen)
 
 A full-stack **MERN** application (MongoDB, Express, React, Node.js) for browsing and booking tickets to concerts, conferences, sports and theatre events. Users register, log in, search and filter upcoming events, book tickets and manage their bookings. Admins create, update and delete events and add seats.
 
@@ -22,6 +22,7 @@ The backend was built with **Test-Driven Development**: every feature appears in
 - [Security](#security)
 - [Running locally](#running-locally)
 - [Running the tests](#running-the-tests)
+- [Development process and TDD](#development-process-and-tdd)
 - [Deployment](#deployment)
 - [Screenshots](#screenshots)
 - [My AI Usage](#my-ai-usage)
@@ -32,7 +33,7 @@ The backend was built with **Test-Driven Development**: every feature appears in
 
 **Users**
 - Register and log in (JWT); the session persists across reloads and the user is logged out automatically when the token expires.
-- Dashboard of upcoming events with live search by **name** and **venue**, **category** chips, a **date range** and a **price range**.
+- Dashboard of upcoming events with live search by **name** and **venue**, **category** chips, a **date range** and a **price range**, plus **sorting** by date or price.
 - Ticket-style event cards. The **Book** button opens a ticket picker and is **disabled when the event is sold out or has already started**.
 - **My Bookings** page with status badges, spend summary and a **Cancel** button (with confirmation) only on bookings that can still be cancelled.
 
@@ -68,6 +69,7 @@ event-booking/
 │   │   ├── routes/           # URL → middleware → controller wiring
 │   │   ├── controllers/      # thin HTTP adapters (req → service → res)
 │   │   ├── services/         # business rules (auth, events, bookings, tokens)
+│   │   ├── repositories/     # all MongoDB queries (services never touch Mongoose)
 │   │   ├── validators/       # input validation + normalisation
 │   │   ├── models/           # Mongoose schemas: User, Event, Booking
 │   │   ├── middleware/       # authenticate, requireAdmin, error handler
@@ -80,14 +82,15 @@ event-booking/
 │       ├── components/       # EventCard, BookingModal, EventFilters, modals…
 │       ├── pages/            # Auth, Events, MyBookings, Admin
 │       └── utils/            # pure rules (bookability, cancellability), formatting
-├── docs/                     # screenshots + test report
+├── docs/                     # DECISIONS.md, screenshots, test report
 └── prompts/                  # raw AI chat history
 ```
 
-**Design notes**
+**Design notes** (the reasoning and trade-offs behind each one are in [`docs/DECISIONS.md`](docs/DECISIONS.md))
 - **Layered, single-responsibility modules.**
   - Controllers only translate HTTP.
   - Services own the rules and throw domain errors (`ConflictError`, `ForbiddenError`, …).
+  - Repositories hold every MongoDB query, so services never touch Mongoose (Dependency Inversion).
   - One central error handler maps those errors to status codes, so no service knows about HTTP.
 - **Validation is declarative.** Each event field has one rule function, and both *create* (all fields required) and *partial update* (only the fields sent) reuse the same rules.
 - **Concurrency safety without transactions.** Seat changes use atomic, conditional MongoDB updates, so no replica set is needed (see below).
@@ -196,7 +199,7 @@ Or register a new account. New accounts are always regular users.
 ```bash
 cd backend  && npm test              # 131 tests
 cd backend  && npm run test:coverage # + coverage table
-cd frontend && npm test              # 49 tests
+cd frontend && npm test              # 56 tests
 cd frontend && npm run test:coverage
 ```
 
@@ -206,10 +209,31 @@ The backend tests need no MongoDB install: `mongodb-memory-server` downloads a `
 
 | Suite | Tests | Line coverage |
 |---|---|---|
-| Backend | **131 passing** | **98.2%** |
-| Frontend | **49 passing** | **88.0%** |
+| Backend | **131 passing** | **98.4%** |
+| Frontend | **56 passing** | **88.3%** |
 
 GitHub Actions runs both suites, the linter and a production build on every push.
+
+## Development process and TDD
+
+The git history is meant to be read: `git log --oneline --reverse`.
+
+**Backend: strict red → green → refactor.**
+- Every slice starts with a `test: … (red)` commit whose specs fail against the code at that point:
+  - auth;
+  - events;
+  - bookings;
+  - security hardening.
+- A `feat: … (green)` commit then makes them pass.
+- `refactor:` commits follow with the suite still green. The largest one introduced the repository layer without changing a single test.
+
+**Frontend: an honest note.** The first version of the UI was written before its tests.
+- To produce a red commit, the implementation files were moved aside, the new tests were run and seen to fail, and the tests were committed before the files were restored. The raw AI log in `prompts/` shows this.
+- I don't count that as real test-first development.
+- The later frontend changes were done properly test-first, with the specs committed and failing before any implementation existed:
+  - `test: specify partial event edits and uncapped ticket stepper (red)` → `fix: … (green)`
+  - `test: specify sorting events by date or price (red)` → `feat: sort events … (green)`
+- The other frontend tests (pages, route guard) were added afterwards as coverage, and their commit messages say so.
 
 ## Deployment
 
@@ -261,6 +285,10 @@ To run the same setup locally: `npm run build`, then `NODE_ENV=production npm st
   - It added validator unit tests and more component and page tests.
   - It added a CI workflow and a one-service deployment blueprint.
   - Its review of the admin UI found a real bug: the edit form re-sent every field, so editing a past event failed. That was fixed with a red → green pair of commits.
+- **Final pass:**
+  - Claude Code introduced a repository layer, refactoring with the suite green.
+  - It added a sorting feature, strictly test-first.
+  - It wrote [`docs/DECISIONS.md`](docs/DECISIONS.md), which explains the trade-offs behind each design choice.
 - **Documentation:** this README and the test report were drafted by Claude Code and reviewed by me.
 
 Every commit that involved AI carries a `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` trailer.

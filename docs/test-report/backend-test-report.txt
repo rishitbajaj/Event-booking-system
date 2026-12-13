@@ -1,180 +1,180 @@
 PASS tests/auth.test.js
   POST /api/auth/register
-    ✓ creates a user and returns a token plus the public user profile (170 ms)
-    ✓ stores the password hashed, never in plain text (96 ms)
-    ✓ normalises the email to lower case (88 ms)
-    ✓ never lets a client self-register as admin (86 ms)
-    ✓ rejects a duplicate email with 409 (92 ms)
-    ✓ rejects invalid input 0 (3 ms)
+    ✓ creates a user and returns a token plus the public user profile (212 ms)
+    ✓ stores the password hashed, never in plain text (126 ms)
+    ✓ normalises the email to lower case (118 ms)
+    ✓ never lets a client self-register as admin (126 ms)
+    ✓ rejects a duplicate email with 409 (131 ms)
+    ✓ rejects invalid input 0 (5 ms)
     ✓ rejects invalid input 1 (4 ms)
-    ✓ rejects invalid input 2 (4 ms)
-    ✓ rejects invalid input 3 (4 ms)
+    ✓ rejects invalid input 2 (5 ms)
+    ✓ rejects invalid input 3 (5 ms)
   POST /api/auth/login
-    ✓ returns a token for valid credentials (165 ms)
-    ✓ rejects a wrong password with 401 (155 ms)
-    ✓ rejects an unknown email with the same 401 message (82 ms)
-    ✓ rejects a missing password with 400 (80 ms)
-
-PASS tests/security.test.js
-  Security hardening
-    ✓ sets standard security headers (17 ms)
-    ✓ rate-limits repeated auth attempts with 429 (19 ms)
-    ✓ does not rate-limit non-auth routes (36 ms)
-    ✓ rejects oversized JSON bodies with 413 (14 ms)
-  Serving the built SPA (single-service deployment)
-    ✓ serves static assets (13 ms)
-    ✓ falls back to index.html for client-side routes (6 ms)
-    ✓ still returns JSON 404 for unknown API routes (7 ms)
-
-PASS tests/bookings.test.js
-  Booking routes are protected
-    ✓ post /api/events/507f1f77bcf86cd799439011/book requires a token (115 ms)
-    ✓ get /api/bookings/me requires a token (6 ms)
-    ✓ post /api/bookings/507f1f77bcf86cd799439011/cancel requires a token (6 ms)
-  POST /api/events/:id/book
-    ✓ creates a confirmed booking and decreases seats by the ticket count (29 ms)
-    ✓ allows booking exactly the remaining seats (13 ms)
-    ✓ rejects tickets=0 and leaves seats unchanged (28 ms)
-    ✓ rejects tickets=-1 and leaves seats unchanged (11 ms)
-    ✓ rejects tickets=1.5 and leaves seats unchanged (12 ms)
-    ✓ rejects tickets="2" and leaves seats unchanged (14 ms)
-    ✓ rejects tickets=null and leaves seats unchanged (14 ms)
-    ✓ rejects tickets=undefined and leaves seats unchanged (13 ms)
-    ✓ rejects more tickets than seats available (15 ms)
-    ✓ rejects booking a sold-out event (12 ms)
-    ✓ rejects booking an event that has already started (16 ms)
-    ✓ returns 404 for an unknown event (12 ms)
-    ✓ keeps the price paid even if the ticket price changes later (23 ms)
-    ✓ never oversells when requests race for the last seats (21 ms)
-  GET /api/bookings/me
-    ✓ lists only the logged-in user’s bookings, newest first, with event details (38 ms)
-    ✓ returns an empty list when the user has no bookings (9 ms)
-  POST /api/bookings/:id/cancel
-    ✓ cancels the booking and returns its tickets to the event (27 ms)
-    ✓ only lets the user who made the booking cancel it (24 ms)
-    ✓ does not let an admin cancel someone else’s booking (17 ms)
-    ✓ cannot cancel the same booking twice (26 ms)
-    ✓ cannot cancel once the event has started (27 ms)
-    ✓ returns 404 for an unknown booking (9 ms)
-    ✓ a concurrent double-cancel only returns the seats once (21 ms)
-  Deleting an event with bookings
-    ✓ marks its confirmed bookings as cancelled (30 ms)
+    ✓ returns a token for valid credentials (249 ms)
+    ✓ rejects a wrong password with 401 (248 ms)
+    ✓ rejects an unknown email with the same 401 message (122 ms)
+    ✓ rejects a missing password with 400 (122 ms)
 
 PASS tests/events.test.js
   Event routes are protected
-    ✓ get /api/events requires a token (127 ms)
-    ✓ get /api/events/search requires a token (6 ms)
+    ✓ get /api/events requires a token (131 ms)
+    ✓ get /api/events/search requires a token (7 ms)
     ✓ post /api/events requires a token (6 ms)
-    ✓ put /api/events/507f1f77bcf86cd799439011 requires a token (5 ms)
-    ✓ delete /api/events/507f1f77bcf86cd799439011 requires a token (5 ms)
-    ✓ post /api/events/507f1f77bcf86cd799439011/add-seats requires a token (5 ms)
+    ✓ put /api/events/507f1f77bcf86cd799439011 requires a token (6 ms)
+    ✓ delete /api/events/507f1f77bcf86cd799439011 requires a token (9 ms)
+    ✓ post /api/events/507f1f77bcf86cd799439011/add-seats requires a token (6 ms)
   POST /api/events
-    ✓ lets an admin create an event (16 ms)
-    ✓ forbids regular users (9 ms)
-    ✓ rejects a duplicate event code (case-insensitive) with 409 (10 ms)
-    ✓ rejects invalid input 0 (8 ms)
-    ✓ rejects invalid input 1 (6 ms)
-    ✓ rejects invalid input 2 (7 ms)
-    ✓ rejects invalid input 3 (6 ms)
-    ✓ rejects invalid input 4 (9 ms)
-    ✓ rejects invalid input 5 (7 ms)
-    ✓ rejects invalid input 6 (6 ms)
-    ✓ rejects invalid input 7 (7 ms)
-    ✓ rejects invalid input 8 (6 ms)
-    ✓ rejects invalid input 9 (8 ms)
+    ✓ lets an admin create an event (21 ms)
+    ✓ forbids regular users (12 ms)
+    ✓ rejects a duplicate event code (case-insensitive) with 409 (15 ms)
+    ✓ rejects invalid input 0 (10 ms)
+    ✓ rejects invalid input 1 (9 ms)
+    ✓ rejects invalid input 2 (10 ms)
+    ✓ rejects invalid input 3 (11 ms)
+    ✓ rejects invalid input 4 (10 ms)
+    ✓ rejects invalid input 5 (11 ms)
+    ✓ rejects invalid input 6 (11 ms)
+    ✓ rejects invalid input 7 (11 ms)
+    ✓ rejects invalid input 8 (12 ms)
+    ✓ rejects invalid input 9 (11 ms)
   GET /api/events
-    ✓ lists only upcoming events, soonest first (13 ms)
+    ✓ lists only upcoming events, soonest first (19 ms)
   GET /api/events/search
-    ✓ matches name case-insensitively and partially (13 ms)
-    ✓ filters by venue (13 ms)
-    ✓ filters by category (13 ms)
-    ✓ filters by date range (12 ms)
-    ✓ includes past events when the range explicitly starts in the past (12 ms)
-    ✓ filters by price range (12 ms)
-    ✓ combines filters (13 ms)
-    ✓ returns all upcoming events with no filters (10 ms)
-    ✓ treats regex characters in the name literally (11 ms)
-    ✓ rejects invalid search parameters 0 (9 ms)
-    ✓ rejects invalid search parameters 1 (11 ms)
-    ✓ rejects invalid search parameters 2 (10 ms)
+    ✓ matches name case-insensitively and partially (20 ms)
+    ✓ filters by venue (17 ms)
+    ✓ filters by category (18 ms)
+    ✓ filters by date range (19 ms)
+    ✓ includes past events when the range explicitly starts in the past (18 ms)
+    ✓ filters by price range (16 ms)
+    ✓ combines filters (17 ms)
+    ✓ returns all upcoming events with no filters (16 ms)
+    ✓ treats regex characters in the name literally (18 ms)
+    ✓ rejects invalid search parameters 0 (17 ms)
+    ✓ rejects invalid search parameters 1 (17 ms)
+    ✓ rejects invalid search parameters 2 (15 ms)
   PUT /api/events/:id
-    ✓ lets an admin update some fields (12 ms)
-    ✓ allows keeping the event’s own code (11 ms)
-    ✓ rejects changing to a code used by another event (29 ms)
-    ✓ validates the updated fields (7 ms)
-    ✓ forbids regular users (9 ms)
-    ✓ returns 404 for an unknown event and 400 for a malformed id (12 ms)
+    ✓ lets an admin update some fields (19 ms)
+    ✓ allows keeping the event’s own code (14 ms)
+    ✓ rejects changing to a code used by another event (17 ms)
+    ✓ validates the updated fields (12 ms)
+    ✓ forbids regular users (11 ms)
+    ✓ returns 404 for an unknown event and 400 for a malformed id (34 ms)
   DELETE /api/events/:id
-    ✓ lets an admin delete an event (11 ms)
-    ✓ forbids regular users (6 ms)
-    ✓ returns 404 for an unknown event (6 ms)
+    ✓ lets an admin delete an event (17 ms)
+    ✓ forbids regular users (10 ms)
+    ✓ returns 404 for an unknown event (9 ms)
   POST /api/events/:id/add-seats
-    ✓ increases seats available (10 ms)
-    ✓ rejects seats=0 (8 ms)
-    ✓ rejects seats=-3 (8 ms)
-    ✓ rejects seats=2.5 (8 ms)
-    ✓ rejects seats="ten" (7 ms)
-    ✓ rejects seats=undefined (7 ms)
+    ✓ increases seats available (14 ms)
+    ✓ rejects seats=0 (10 ms)
+    ✓ rejects seats=-3 (10 ms)
+    ✓ rejects seats=2.5 (10 ms)
+    ✓ rejects seats="ten" (12 ms)
+    ✓ rejects seats=undefined (9 ms)
     ✓ forbids regular users (9 ms)
-    ✓ returns 404 for an unknown event (6 ms)
+    ✓ returns 404 for an unknown event (7 ms)
+
+PASS tests/bookings.test.js
+  Booking routes are protected
+    ✓ post /api/events/507f1f77bcf86cd799439011/book requires a token (136 ms)
+    ✓ get /api/bookings/me requires a token (11 ms)
+    ✓ post /api/bookings/507f1f77bcf86cd799439011/cancel requires a token (8 ms)
+  POST /api/events/:id/book
+    ✓ creates a confirmed booking and decreases seats by the ticket count (39 ms)
+    ✓ allows booking exactly the remaining seats (15 ms)
+    ✓ rejects tickets=0 and leaves seats unchanged (13 ms)
+    ✓ rejects tickets=-1 and leaves seats unchanged (13 ms)
+    ✓ rejects tickets=1.5 and leaves seats unchanged (13 ms)
+    ✓ rejects tickets="2" and leaves seats unchanged (11 ms)
+    ✓ rejects tickets=null and leaves seats unchanged (12 ms)
+    ✓ rejects tickets=undefined and leaves seats unchanged (12 ms)
+    ✓ rejects more tickets than seats available (15 ms)
+    ✓ rejects booking a sold-out event (11 ms)
+    ✓ rejects booking an event that has already started (12 ms)
+    ✓ returns 404 for an unknown event (10 ms)
+    ✓ keeps the price paid even if the ticket price changes later (16 ms)
+    ✓ never oversells when requests race for the last seats (23 ms)
+  GET /api/bookings/me
+    ✓ lists only the logged-in user’s bookings, newest first, with event details (40 ms)
+    ✓ returns an empty list when the user has no bookings (11 ms)
+  POST /api/bookings/:id/cancel
+    ✓ cancels the booking and returns its tickets to the event (25 ms)
+    ✓ only lets the user who made the booking cancel it (20 ms)
+    ✓ does not let an admin cancel someone else’s booking (19 ms)
+    ✓ cannot cancel the same booking twice (30 ms)
+    ✓ cannot cancel once the event has started (15 ms)
+    ✓ returns 404 for an unknown booking (10 ms)
+    ✓ a concurrent double-cancel only returns the seats once (25 ms)
+  Deleting an event with bookings
+    ✓ marks its confirmed bookings as cancelled (18 ms)
+
+PASS tests/security.test.js
+  Security hardening
+    ✓ sets standard security headers (21 ms)
+    ✓ rate-limits repeated auth attempts with 429 (17 ms)
+    ✓ does not rate-limit non-auth routes (39 ms)
+    ✓ rejects oversized JSON bodies with 413 (17 ms)
+  Serving the built SPA (single-service deployment)
+    ✓ serves static assets (16 ms)
+    ✓ falls back to index.html for client-side routes (11 ms)
+    ✓ still returns JSON 404 for unknown API routes (6 ms)
+
+PASS tests/health.test.js
+  App skeleton
+    ✓ responds to the health check (24 ms)
+    ✓ returns 404 JSON for unknown routes (5 ms)
+
+PASS tests/errorHandler.test.js
+  errorHandler
+    ✓ maps domain errors to their status and message (11 ms)
+    ✓ maps a Mongoose CastError to 400 (3 ms)
+    ✓ maps a Mongoose ValidationError to 400 with the field messages (3 ms)
+    ✓ hides unexpected errors behind a generic 500 (2 ms)
+    ✓ returns 400 for a malformed JSON body (13 ms)
 
 PASS tests/validators.test.js
   validateNewEvent
-    ✓ normalises a valid event (trims, upper-cases code, parses date) (4 ms)
+    ✓ normalises a valid event (trims, upper-cases code, parses date) (5 ms)
     ✓ ignores unknown fields such as _id or createdAt (1 ms)
-    ✓ throws ValidationError for each missing field (10 ms)
+    ✓ throws ValidationError for each missing field (8 ms)
   validateEventUpdate
     ✓ validates only the provided fields (1 ms)
-    ✓ rejects an empty update (1 ms)
+    ✓ rejects an empty update (2 ms)
   validateSeatsToAdd
-    ✓ accepts 1
+    ✓ accepts 1 (1 ms)
     ✓ accepts 50 (1 ms)
     ✓ rejects 0 (2 ms)
     ✓ rejects -1 (1 ms)
-    ✓ rejects 1.5 (2 ms)
-    ✓ rejects "5" (1 ms)
-    ✓ rejects null (1 ms)
+    ✓ rejects 1.5 (1 ms)
+    ✓ rejects "5" (2 ms)
+    ✓ rejects null (2 ms)
   validateSearchQuery
-    ✓ parses numbers and dates from query strings (2 ms)
+    ✓ parses numbers and dates from query strings (1 ms)
     ✓ rejects {"category": "opera"} (1 ms)
-    ✓ rejects {"maxPrice": "-1"} (2 ms)
-    ✓ rejects {"from": "2030-02-01", "to": "2030-01-01"} (17 ms)
+    ✓ rejects {"maxPrice": "-1"} (1 ms)
+    ✓ rejects {"from": "2030-02-01", "to": "2030-01-01"} (2 ms)
   auth validators
-    ✓ normalises registration input (8 ms)
-    ✓ does not trim passwords (spaces are significant) (1 ms)
-    ✓ requires both login fields (3 ms)
+    ✓ normalises registration input (3 ms)
+    ✓ does not trim passwords (spaces are significant) (12 ms)
+    ✓ requires both login fields (7 ms)
   common helpers
-    ✓ escapeRegex neutralises special characters (1 ms)
+    ✓ escapeRegex neutralises special characters (2 ms)
     ✓ parseDate returns null for empty or invalid values (2 ms)
     ✓ isPositiveInteger accepts only whole numbers >= 1 (1 ms)
 
 PASS tests/authMiddleware.test.js
   authenticate middleware
-    ✓ rejects a request without an Authorization header (5 ms)
-    ✓ rejects a malformed or tampered token (2 ms)
-    ✓ rejects a token for a user that no longer exists (6 ms)
-    ✓ attaches the user to the request for a valid token (63 ms)
+    ✓ rejects a request without an Authorization header (4 ms)
+    ✓ rejects a malformed or tampered token (1 ms)
+    ✓ rejects a token for a user that no longer exists (5 ms)
+    ✓ attaches the user to the request for a valid token (57 ms)
   requireAdmin middleware
-    ✓ blocks non-admin users with 403 (1 ms)
+    ✓ blocks non-admin users with 403 (2 ms)
     ✓ lets admins through (1 ms)
-
-PASS tests/health.test.js
-  App skeleton
-    ✓ responds to the health check (13 ms)
-    ✓ returns 404 JSON for unknown routes (5 ms)
-
-PASS tests/errorHandler.test.js
-  errorHandler
-    ✓ maps domain errors to their status and message (12 ms)
-    ✓ maps a Mongoose CastError to 400 (4 ms)
-    ✓ maps a Mongoose ValidationError to 400 with the field messages (3 ms)
-    ✓ hides unexpected errors behind a generic 500 (3 ms)
-    ✓ returns 400 for a malformed JSON body (16 ms)
 
 -----------------------|---------|----------|---------|---------|-------------------
 File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -----------------------|---------|----------|---------|---------|-------------------
-All files              |   97.44 |    89.75 |     100 |    98.2 |                   
+All files              |   97.71 |    90.33 |     100 |   98.36 |                   
  src                   |     100 |    91.66 |     100 |     100 |                   
   app.js               |     100 |    91.66 |     100 |     100 | 15                
  src/controllers       |     100 |      100 |     100 |     100 |                   
@@ -190,14 +190,18 @@ All files              |   97.44 |    89.75 |     100 |    98.2 |
   Booking.js           |     100 |      100 |     100 |     100 |                   
   Event.js             |     100 |      100 |     100 |     100 |                   
   User.js              |     100 |      100 |     100 |     100 |                   
+ src/repositories      |     100 |       95 |     100 |     100 |                   
+  bookingRepository.js |     100 |      100 |     100 |     100 |                   
+  eventRepository.js   |     100 |       95 |     100 |     100 | 35                
+  userRepository.js    |     100 |      100 |     100 |     100 |                   
  src/routes            |     100 |      100 |     100 |     100 |                   
   authRoutes.js        |     100 |      100 |     100 |     100 |                   
   bookingRoutes.js     |     100 |      100 |     100 |     100 |                   
   eventRoutes.js       |     100 |      100 |     100 |     100 |                   
- src/services          |   93.66 |    87.32 |     100 |   94.73 |                   
-  authService.js       |      88 |       75 |     100 |    90.9 | 28-29             
-  bookingService.js    |   95.74 |       92 |     100 |   94.73 | 55-56             
-  eventService.js      |   95.23 |    88.23 |     100 |   95.83 | 21-22             
+ src/services          |   92.74 |    86.79 |     100 |   94.17 |                   
+  authService.js       |   88.46 |       75 |     100 |    91.3 | 29-30             
+  bookingService.js    |   95.65 |       92 |     100 |   94.59 | 48-49             
+  eventService.js      |   93.33 |     87.5 |     100 |   94.59 | 21-22             
   tokenService.js      |   85.71 |       75 |     100 |     100 | 6                 
  src/validators        |     100 |    93.47 |     100 |     100 |                   
   authValidators.js    |     100 |    93.75 |     100 |     100 | 8                 
@@ -206,13 +210,13 @@ All files              |   97.44 |    89.75 |     100 |    98.2 |
 -----------------------|---------|----------|---------|---------|-------------------
 
 =============================== Coverage summary ===============================
-Statements   : 97.44% ( 381/391 )
-Branches     : 89.75% ( 184/205 )
-Functions    : 100% ( 78/78 )
-Lines        : 98.2% ( 328/334 )
+Statements   : 97.71% ( 427/437 )
+Branches     : 90.33% ( 187/207 )
+Functions    : 100% ( 98/98 )
+Lines        : 98.36% ( 360/366 )
 ================================================================================
 Test Suites: 8 passed, 8 total
 Tests:       131 passed, 131 total
 Snapshots:   0 total
-Time:        8.938 s
+Time:        10.31 s, estimated 11 s
 Ran all test suites.
