@@ -1,0 +1,65 @@
+
+ RUN  v5.1.2 /home/rishit/event-booking/frontend
+      Coverage enabled with v8
+
+ ✓ src/utils/searchParams.test.js > toSearchParams > drops empty filters 3ms
+ ✓ src/utils/searchParams.test.js > toSearchParams > trims text and keeps category and prices 0ms
+ ✓ src/utils/searchParams.test.js > toSearchParams > expands date-only values to the start and end of the day 0ms
+ ✓ src/utils/eventRules.test.js > bookingAvailability > allows booking a future event with seats 3ms
+ ✓ src/utils/eventRules.test.js > bookingAvailability > blocks sold-out events 0ms
+ ✓ src/utils/eventRules.test.js > bookingAvailability > blocks events that have started (even with seats left) 0ms
+ ✓ src/utils/eventRules.test.js > canCancel > is true for a confirmed booking of a future event 0ms
+ ✓ src/utils/eventRules.test.js > canCancel > is false once cancelled 0ms
+ ✓ src/utils/eventRules.test.js > canCancel > is false after the event starts 0ms
+ ✓ src/utils/eventRules.test.js > canCancel > is false when the event was deleted 0ms
+ ✓ src/utils/eventRules.test.js > ticketCountError > rejects %p 0ms
+ ✓ src/utils/eventRules.test.js > ticketCountError > rejects %p 0ms
+ ✓ src/utils/eventRules.test.js > ticketCountError > rejects %p 0ms
+ ✓ src/utils/eventRules.test.js > ticketCountError > rejects %p 0ms
+ ✓ src/utils/eventRules.test.js > ticketCountError > rejects more than the seats available 0ms
+ ✓ src/utils/eventRules.test.js > ticketCountError > accepts a valid count 0ms
+ ✓ src/components/EventCard.test.jsx > EventCard > shows the event details 84ms
+ ✓ src/components/EventCard.test.jsx > EventCard > calls onBook with the event when Book is clicked 40ms
+ ✓ src/components/EventCard.test.jsx > EventCard > disables the button when the event is sold out 7ms
+ ✓ src/components/EventCard.test.jsx > EventCard > disables the button when the event has started 8ms
+ ✓ src/components/BookingModal.test.jsx > BookingModal > starts at 1 ticket and updates the total as the count changes 153ms
+ ✓ src/components/BookingModal.test.jsx > BookingModal > does not let the stepper go above the seats available 23ms
+ ✓ src/pages/MyBookingsPage.test.jsx > MyBookingsPage > shows Cancel only on bookings that can still be cancelled 129ms
+ ✓ src/pages/MyBookingsPage.test.jsx > MyBookingsPage > cancels a booking after confirmation 57ms
+ ✓ src/pages/MyBookingsPage.test.jsx > MyBookingsPage > shows an empty state when there are no bookings 9ms
+ ✓ src/components/BookingModal.test.jsx > BookingModal > blocks submission for a typed count above the seats available 32ms
+ ✓ src/components/BookingModal.test.jsx > BookingModal > submits the chosen ticket count 35ms
+ ✓ src/components/BookingModal.test.jsx > BookingModal > shows the API error message when booking fails 22ms
+
+ Test Files  5 passed (5)
+      Tests  28 passed (28)
+   Start at  12:14:02
+   Duration  1.39s (environment 59%, tests 13%, setup 13%, import 7%, worker 5%, transform 3%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |    86.5 |    81.51 |   77.41 |   90.55 |                   
+ api               |      50 |    42.85 |      50 |   57.14 |                   
+  client.js        |      50 |    42.85 |      50 |   57.14 | 14-16             
+ components        |   93.75 |    78.37 |   89.47 |   95.23 |                   
+  BookingModal.jsx |    91.3 |       90 |   85.71 |      95 | 50                
+  EventCard.jsx    |     100 |    83.33 |     100 |     100 | 44-45             
+  Modal.jsx        |     100 |    57.14 |     100 |     100 | 6-20              
+  ui.jsx           |      90 |       75 |      75 |   88.88 | 32                
+ context           |   70.83 |       50 |   53.84 |   93.75 |                   
+  ToastContext.jsx |   70.83 |       50 |   53.84 |   93.75 | 40                
+ pages             |   90.32 |    84.84 |   78.57 |   88.88 |                   
+  ...kingsPage.jsx |   90.32 |    84.84 |   78.57 |   88.88 | 80,127-132        
+ utils             |   88.88 |    94.11 |   81.81 |   90.32 |                   
+  format.js        |   71.42 |       50 |   66.66 |      75 | 21-23             
+  searchParams.js  |   94.11 |    92.85 |     100 |     100 | 9                 
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 86.5% ( 141/163 )
+Branches     : 81.51% ( 97/119 )
+Functions    : 77.41% ( 48/62 )
+Lines        : 90.55% ( 115/127 )
+================================================================================
