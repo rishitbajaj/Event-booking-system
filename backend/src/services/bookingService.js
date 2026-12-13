@@ -1,5 +1,5 @@
-const Booking = require('../models/Booking');
-const Event = require('../models/Event');
+const events = require('../repositories/eventRepository');
+const bookings = require('../repositories/bookingRepository');
 const { ValidationError, NotFoundError, ForbiddenError, ConflictError } = require('../errors/AppError');
 const { assertObjectId, isPositiveInteger } = require('../validators/common');
 
@@ -10,13 +10,11 @@ const seatsLabel = (n) => `${n} seat${n === 1 ? '' : 's'}`;
  * rule was broken so the client gets a precise error message.
  */
 async function explainFailedReservation(eventId, tickets, now) {
-  const event = await Event.findById(eventId);
+  const event = await events.findById(eventId);
   if (!event) throw new NotFoundError('Event not found');
   if (event.dateTime <= now) throw new ValidationError('This event has already started and can no longer be booked');
   if (event.seatsAvailable === 0) throw new ValidationError('This event is sold out');
-  throw new ValidationError(
-    `Cannot book ${tickets} tickets: only ${seatsLabel(event.seatsAvailable)} available`,
-  );
+  throw new ValidationError(`Cannot book ${tickets} tickets: only ${seatsLabel(event.seatsAvailable)} available`);
 }
 
 /**
@@ -34,32 +32,27 @@ async function bookTickets(userId, eventId, body = {}) {
   }
 
   const now = new Date();
-  const event = await Event.findOneAndUpdate(
-    { _id: eventId, dateTime: { $gt: now }, seatsAvailable: { $gte: tickets } },
-    { $inc: { seatsAvailable: -tickets } },
-    { returnDocument: 'after' },
-  );
+  const event = await events.reserveSeats(eventId, tickets, now);
   if (!event) await explainFailedReservation(eventId, tickets, now);
 
   try {
-    const booking = await Booking.create({
+    return await bookings.create({
       user: userId,
       event: event._id,
       tickets,
-      totalPrice: event.ticketPrice * tickets,
+      totalPrice: event.ticketPrice * tickets, // price snapshot at booking time
       bookedAt: now,
     });
-    return booking.populate('event');
   } catch (err) {
     // Compensate: give the reserved seats back if the booking could not be stored.
-    await Event.updateOne({ _id: event._id }, { $inc: { seatsAvailable: tickets } });
+    await events.releaseSeats(event._id, tickets);
     throw err;
   }
 }
 
 /** The user's bookings, newest first, with event details. */
 function listUserBookings(userId) {
-  return Booking.find({ user: userId }).sort({ bookedAt: -1, _id: -1 }).populate('event');
+  return bookings.findByUser(userId);
 }
 
 /**
@@ -69,7 +62,7 @@ function listUserBookings(userId) {
  */
 async function cancelBooking(userId, bookingId) {
   assertObjectId(bookingId, 'booking id');
-  const booking = await Booking.findById(bookingId).populate('event');
+  const booking = await bookings.findByIdWithEvent(bookingId);
   if (!booking) throw new NotFoundError('Booking not found');
   if (booking.user.toString() !== userId) throw new ForbiddenError('You can only cancel your own bookings');
   if (booking.status === 'cancelled') throw new ConflictError('This booking is already cancelled');
@@ -79,24 +72,17 @@ async function cancelBooking(userId, bookingId) {
     throw new ValidationError('This event has already started, so the booking can no longer be cancelled');
   }
 
-  const cancelled = await Booking.findOneAndUpdate(
-    { _id: booking._id, status: 'confirmed' },
-    { status: 'cancelled', cancelledAt: now },
-    { returnDocument: 'after' },
-  ).populate('event');
+  const cancelled = await bookings.markCancelled(booking._id, now);
   if (!cancelled) throw new ConflictError('This booking is already cancelled');
 
-  await Event.updateOne({ _id: booking.event._id }, { $inc: { seatsAvailable: booking.tickets } });
+  await events.releaseSeats(booking.event._id, booking.tickets);
   cancelled.event.seatsAvailable += booking.tickets;
   return cancelled;
 }
 
 /** Marks every confirmed booking of an event as cancelled (used when an admin deletes the event). */
 function cancelAllForEvent(eventId) {
-  return Booking.updateMany(
-    { event: eventId, status: 'confirmed' },
-    { status: 'cancelled', cancelledAt: new Date() },
-  );
+  return bookings.cancelAllForEvent(eventId, new Date());
 }
 
 module.exports = { bookTickets, listUserBookings, cancelBooking, cancelAllForEvent };

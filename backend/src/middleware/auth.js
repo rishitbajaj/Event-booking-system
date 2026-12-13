@@ -1,4 +1,4 @@
-const User = require('../models/User');
+const users = require('../repositories/userRepository');
 const { verifyToken } = require('../services/tokenService');
 const { UnauthorizedError, ForbiddenError } = require('../errors/AppError');
 
@@ -20,7 +20,7 @@ async function authenticate(req, res, next) {
       throw new UnauthorizedError('Invalid or expired token');
     }
 
-    const user = await User.findById(payload.sub);
+    const user = await users.findById(payload.sub);
     if (!user) throw new UnauthorizedError('User no longer exists');
 
     req.user = user.toJSON();

@@ -1,10 +1,11 @@
 const bcrypt = require('bcryptjs');
-const User = require('../models/User');
+const users = require('../repositories/userRepository');
 const { signToken } = require('./tokenService');
 const { ConflictError, UnauthorizedError } = require('../errors/AppError');
 const { validateRegistration, validateLogin } = require('../validators/authValidators');
 
 const SALT_ROUNDS = 10;
+const DUPLICATE_KEY = 11000;
 
 const authResult = (user) => ({ token: signToken(user), user: user.toJSON() });
 
@@ -15,17 +16,17 @@ const authResult = (user) => ({ token: signToken(user), user: user.toJSON() });
 async function register(input) {
   const { name, email, password } = validateRegistration(input);
 
-  if (await User.exists({ email })) {
+  if (await users.emailExists(email)) {
     throw new ConflictError('This email is already registered');
   }
 
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
   try {
-    const user = await User.create({ name, email, passwordHash, role: 'user' });
+    const user = await users.create({ name, email, passwordHash, role: 'user' });
     return authResult(user);
   } catch (err) {
     // Lost a race with a concurrent registration for the same email.
-    if (err.code === 11000) throw new ConflictError('This email is already registered');
+    if (err.code === DUPLICATE_KEY) throw new ConflictError('This email is already registered');
     throw err;
   }
 }
@@ -33,7 +34,7 @@ async function register(input) {
 /** Verifies credentials. Same error for unknown email and wrong password to avoid user enumeration. */
 async function login(input) {
   const { email, password } = validateLogin(input);
-  const user = await User.findOne({ email }).select('+passwordHash');
+  const user = await users.findByEmailWithPassword(email);
   const valid = user && (await bcrypt.compare(password, user.passwordHash));
   if (!valid) throw new UnauthorizedError('Invalid email or password');
   return authResult(user);

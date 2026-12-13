@@ -1,7 +1,7 @@
-const Event = require('../models/Event');
-const { ConflictError, NotFoundError } = require('../errors/AppError');
+const events = require('../repositories/eventRepository');
 const { cancelAllForEvent } = require('./bookingService');
-const { assertObjectId, escapeRegex } = require('../validators/common');
+const { ConflictError, NotFoundError } = require('../errors/AppError');
+const { assertObjectId } = require('../validators/common');
 const {
   validateNewEvent,
   validateEventUpdate,
@@ -9,7 +9,7 @@ const {
   validateSearchQuery,
 } = require('../validators/eventValidators');
 
-const BY_DATE = { dateTime: 1 };
+const DUPLICATE_KEY = 11000;
 
 const duplicateCode = (code) => new ConflictError(`Event code ${code} already exists`);
 
@@ -18,27 +18,27 @@ async function guardDuplicateCode(code, write) {
   try {
     return await write();
   } catch (err) {
-    if (err.code === 11000) throw duplicateCode(code);
+    if (err.code === DUPLICATE_KEY) throw duplicateCode(code);
     throw err;
   }
 }
 
 async function findEventOrThrow(id) {
   assertObjectId(id, 'event id');
-  const event = await Event.findById(id);
+  const event = await events.findById(id);
   if (!event) throw new NotFoundError('Event not found');
   return event;
 }
 
 async function createEvent(input) {
   const data = validateNewEvent(input);
-  if (await Event.exists({ eventCode: data.eventCode })) throw duplicateCode(data.eventCode);
-  return guardDuplicateCode(data.eventCode, () => Event.create(data));
+  if (await events.codeExists(data.eventCode)) throw duplicateCode(data.eventCode);
+  return guardDuplicateCode(data.eventCode, () => events.create(data));
 }
 
 /** All events that have not started yet, soonest first. */
 function listUpcomingEvents() {
-  return Event.find({ dateTime: { $gt: new Date() } }).sort(BY_DATE);
+  return events.findUpcoming(new Date());
 }
 
 /**
@@ -47,38 +47,25 @@ function listUpcomingEvents() {
  * upcoming events are returned.
  */
 function searchEvents(query) {
-  const { name, venue, category, from, to, minPrice, maxPrice } = validateSearchQuery(query);
-  const filter = { dateTime: { $gte: from || new Date() } };
-
-  if (to) filter.dateTime.$lte = to;
-  if (name) filter.name = { $regex: escapeRegex(name), $options: 'i' };
-  if (venue) filter.venue = { $regex: escapeRegex(venue), $options: 'i' };
-  if (category) filter.category = category;
-  if (minPrice !== undefined || maxPrice !== undefined) {
-    filter.ticketPrice = {};
-    if (minPrice !== undefined) filter.ticketPrice.$gte = minPrice;
-    if (maxPrice !== undefined) filter.ticketPrice.$lte = maxPrice;
-  }
-
-  return Event.find(filter).sort(BY_DATE);
+  return events.search(validateSearchQuery(query), new Date());
 }
 
 async function updateEvent(id, input) {
   const event = await findEventOrThrow(id);
   const changes = validateEventUpdate(input);
 
-  if (changes.eventCode && changes.eventCode !== event.eventCode) {
-    const taken = await Event.exists({ eventCode: changes.eventCode, _id: { $ne: event._id } });
-    if (taken) throw duplicateCode(changes.eventCode);
+  const codeChanged = changes.eventCode && changes.eventCode !== event.eventCode;
+  if (codeChanged && (await events.codeExists(changes.eventCode, event._id))) {
+    throw duplicateCode(changes.eventCode);
   }
 
-  event.set(changes);
-  return guardDuplicateCode(changes.eventCode, () => event.save());
+  return guardDuplicateCode(changes.eventCode, () => events.update(event, changes));
 }
 
+/** Deletes an event and cancels its confirmed bookings so users can see what happened. */
 async function deleteEvent(id) {
   assertObjectId(id, 'event id');
-  const event = await Event.findByIdAndDelete(id);
+  const event = await events.deleteById(id);
   if (!event) throw new NotFoundError('Event not found');
   await cancelAllForEvent(event._id);
   return event;
@@ -88,7 +75,7 @@ async function deleteEvent(id) {
 async function addSeats(id, body) {
   assertObjectId(id, 'event id');
   const seats = validateSeatsToAdd(body);
-  const event = await Event.findByIdAndUpdate(id, { $inc: { seatsAvailable: seats } }, { returnDocument: 'after' });
+  const event = await events.addSeats(id, seats);
   if (!event) throw new NotFoundError('Event not found');
   return event;
 }
@@ -100,5 +87,4 @@ module.exports = {
   updateEvent,
   deleteEvent,
   addSeats,
-  findEventOrThrow,
 };
