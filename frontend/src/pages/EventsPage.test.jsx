@@ -51,6 +51,20 @@ describe('EventsPage', () => {
     expect(await screen.findByText(/booked 2 tickets for rock night/i)).toBeInTheDocument();
   });
 
+  it('re-orders the events when a sort option is chosen', async () => {
+    const cheap = makeEvent({ id: 'e3', name: 'Cheap Gig', ticketPrice: 200 });
+    eventsApi.listUpcoming.mockResolvedValue([rock, cheap]);
+    renderWithProviders(<EventsPage />);
+    await screen.findByRole('heading', { name: 'Rock Night' });
+    const order = () => screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent);
+
+    await userEvent.selectOptions(screen.getByLabelText('Sort by'), 'price-asc');
+    expect(order()).toEqual(['Cheap Gig', 'Rock Night']);
+
+    await userEvent.selectOptions(screen.getByLabelText('Sort by'), 'price-desc');
+    expect(order()).toEqual(['Rock Night', 'Cheap Gig']);
+  });
+
   it('shows an empty state when nothing matches', async () => {
     eventsApi.search.mockResolvedValue([]);
     renderWithProviders(<EventsPage />);
