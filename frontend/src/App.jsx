@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import Backdrop from './components/Backdrop';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 import { LoginPage, RegisterPage } from './pages/AuthPages';
@@ -12,7 +13,8 @@ function Page({ children }) {
 
 export default function App() {
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="relative min-h-screen">
+      <Backdrop />
       <Navbar />
       <Routes>
         <Route path="/login" element={<LoginPage />} />

@@ -5,6 +5,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import App from './App';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque';
 import './index.css';
 
 const queryClient = new QueryClient({
