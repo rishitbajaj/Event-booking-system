@@ -52,11 +52,11 @@ export default function EventsPage() {
       <EventFilters filters={filters} onChange={setFilters} onReset={() => setFilters(EMPTY_FILTERS)} />
 
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-slate-800">
+        <h2 className="text-lg font-bold text-white">
           {hasFilters ? 'Search results' : 'Upcoming events'}
-          <span className="ml-2 text-sm font-medium text-slate-400">{events.length}</span>
+          <span className="ml-2 text-sm font-medium text-white/40">{events.length}</span>
         </h2>
-        {isFetching && !isLoading && <span className="text-xs text-slate-400">Updating…</span>}
+        {isFetching && !isLoading && <span className="text-xs text-white/40">Updating…</span>}
       </div>
 
       {error && <ErrorBanner>{errorMessage(error)}</ErrorBanner>}
@@ -65,7 +65,7 @@ export default function EventsPage() {
         <Spinner label="Loading events…" />
       ) : events.length === 0 ? (
         <EmptyState icon="🔭" title={hasFilters ? 'No events match your filters' : 'No upcoming events yet'}>
-          {hasFilters ? 'Try widening the date or price range.' : <>Check back soon, or look at <Link className="text-indigo-600" to="/bookings">your bookings</Link>.</>}
+          {hasFilters ? 'Try widening the date or price range.' : <>Check back soon, or look at <Link className="text-fuchsia-300" to="/bookings">your bookings</Link>.</>}
         </EmptyState>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

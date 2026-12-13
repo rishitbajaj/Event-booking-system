@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 
 const linkClass = ({ isActive }) =>
   `rounded-lg px-3 py-2 text-sm font-medium transition ${
-    isActive ? 'bg-white/15 text-white' : 'text-indigo-100 hover:bg-white/10 hover:text-white'
+    isActive ? 'bg-white/10 text-white ring-1 ring-white/15' : 'text-white/60 hover:bg-white/5 hover:text-white'
   }`;
 
 export default function Navbar() {
@@ -34,10 +34,10 @@ export default function Navbar() {
   );
 
   return (
-    <header className="sticky top-0 z-40 bg-gradient-to-r from-indigo-700 via-violet-700 to-fuchsia-700 shadow-lg">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-950/70 backdrop-blur-xl">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-        <Link to="/" className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-white">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-white/15 text-lg">🎟️</span>
+        <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-tight text-white">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-orange-400 text-lg shadow-lg shadow-fuchsia-500/30">🎟️</span>
           Tixly
         </Link>
 
@@ -45,14 +45,14 @@ export default function Navbar() {
           <>
             <div className="hidden items-center gap-1 md:flex">{links}</div>
             <div className="hidden items-center gap-3 md:flex">
-              <span className="text-sm text-indigo-100">
+              <span className="text-sm text-white/70">
                 {user.name}
                 {isAdmin && <span className="ml-2 rounded-full bg-amber-300 px-2 py-0.5 text-xs font-bold text-amber-900">ADMIN</span>}
               </span>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-lg bg-white/15 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/25"
+                className="rounded-full bg-white/5 px-4 py-2 text-sm font-semibold text-white/80 ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white"
               >
                 Log out
               </button>

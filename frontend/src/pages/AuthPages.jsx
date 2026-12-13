@@ -19,10 +19,10 @@ function AuthLayout({ title, subtitle, children, footer }) {
       </div>
       <div className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-sm">
-          <h2 className="text-3xl font-extrabold text-slate-900">{title}</h2>
-          <p className="mt-1 text-slate-500">{subtitle}</p>
+          <h2 className="text-3xl font-extrabold text-white">{title}</h2>
+          <p className="mt-1 text-white/55">{subtitle}</p>
           <div className="mt-8">{children}</div>
-          <p className="mt-6 text-center text-sm text-slate-500">{footer}</p>
+          <p className="mt-6 text-center text-sm text-white/55">{footer}</p>
         </div>
       </div>
     </div>
@@ -65,7 +65,7 @@ export function LoginPage() {
       footer={
         <>
           New here?{' '}
-          <Link to="/register" className="font-semibold text-indigo-600 hover:underline">
+          <Link to="/register" className="font-semibold text-fuchsia-300 hover:underline">
             Create an account
           </Link>
         </>
@@ -102,7 +102,7 @@ export function RegisterPage() {
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-indigo-600 hover:underline">
+          <Link to="/login" className="font-semibold text-fuchsia-300 hover:underline">
             Log in
           </Link>
         </>
