@@ -1,5 +1,10 @@
 # 🎟️ Tixly: Event Ticket Booking System
 
+[![CI](https://github.com/rishitbajaj/Event-booking-system/actions/workflows/ci.yml/badge.svg)](https://github.com/rishitbajaj/Event-booking-system/actions/workflows/ci.yml)
+![Backend tests](https://img.shields.io/badge/backend%20tests-131%20passing-brightgreen)
+![Frontend tests](https://img.shields.io/badge/frontend%20tests-49%20passing-brightgreen)
+![Coverage](https://img.shields.io/badge/backend%20line%20coverage-98%25-brightgreen)
+
 A full-stack **MERN** application (MongoDB, Express, React, Node.js) for browsing and booking tickets to concerts, conferences, sports and theatre events. Users register, log in, search and filter upcoming events, book tickets and manage their bookings. Admins create, update and delete events and add seats.
 
 The backend was built with **Test-Driven Development**: every feature appears in the git history as a `test: … (red)` commit, followed by a `feat: … (green)` commit and, where useful, a `refactor:` commit.
@@ -14,8 +19,10 @@ The backend was built with **Test-Driven Development**: every feature appears in
 - [Architecture](#architecture)
 - [Business rules and how they are enforced](#business-rules-and-how-they-are-enforced)
 - [API reference](#api-reference)
+- [Security](#security)
 - [Running locally](#running-locally)
 - [Running the tests](#running-the-tests)
+- [Deployment](#deployment)
 - [Screenshots](#screenshots)
 - [My AI Usage](#my-ai-usage)
 
@@ -118,7 +125,29 @@ All endpoints except auth require `Authorization: Bearer <token>`. Errors always
 
 `category` is one of `concert`, `conference`, `sports`, `theatre`.
 
+## Security
+
+- Passwords are hashed with **bcrypt**; the hash is excluded from every query unless explicitly selected.
+- **JWT** bearer tokens expire (`JWT_EXPIRES_IN`). The user is re-read from the database on each request, so deleted users and role changes take effect immediately.
+- **No self-assigned admins.** A `role` in the registration body is ignored.
+- **Rate limiting** on `/api/auth/*` (20 attempts per 15 minutes per IP by default) returns `429`.
+- **Helmet** security headers (including a Content-Security-Policy), and the `x-powered-by` header is removed.
+- JSON bodies are capped at **10 kB** (`413` above that); malformed JSON returns `400`.
+- Search input is **regex-escaped**, so user text can't inject a pattern. Ids are validated before they reach the database.
+- Login uses the same message for "unknown email" and "wrong password", so it doesn't reveal which accounts exist.
+
 ## Running locally
+
+### Quick start (from the repo root)
+```bash
+npm run install:all          # installs root, backend and frontend dependencies
+cp backend/.env.example backend/.env   # set JWT_SECRET; MongoDB must be running (see below)
+npm run seed                 # admin + demo user + sample events
+npm run dev                  # API on :5000 and web app on :5173, together
+```
+Other root scripts: `npm test` (both suites), `npm run test:coverage`, `npm run lint`, `npm run build`.
+
+The step-by-step setup for each part follows.
 
 ### Prerequisites
 - **Node.js 20+** (developed on Node 24)
@@ -165,9 +194,9 @@ Or register a new account. New accounts are always regular users.
 ## Running the tests
 
 ```bash
-cd backend  && npm test              # 102 tests
+cd backend  && npm test              # 131 tests
 cd backend  && npm run test:coverage # + coverage table
-cd frontend && npm test              # 28 tests
+cd frontend && npm test              # 49 tests
 cd frontend && npm run test:coverage
 ```
 
@@ -177,8 +206,22 @@ The backend tests need no MongoDB install: `mongodb-memory-server` downloads a `
 
 | Suite | Tests | Line coverage |
 |---|---|---|
-| Backend | **102 passing** | **97.8%** |
-| Frontend | **28 passing** | 90.6% (of the modules under test) |
+| Backend | **131 passing** | **98.2%** |
+| Frontend | **49 passing** | **88.0%** |
+
+GitHub Actions runs both suites, the linter and a production build on every push.
+
+## Deployment
+
+In production the Express server also serves the built React app, so **the whole system deploys as one web service on one origin**. No CORS or API-URL configuration is needed.
+
+**Render + MongoDB Atlas (free tiers):**
+1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas), add a database user, allow network access from `0.0.0.0/0`, and copy the connection string.
+2. In [Render](https://render.com): **New → Blueprint**, then pick this repository. [`render.yaml`](render.yaml) configures the build, the start command, the health check and a generated `JWT_SECRET`.
+3. Set `MONGO_URI` to the Atlas connection string, then deploy.
+4. Seed once from your machine: `MONGO_URI="<atlas uri>" npm run seed`.
+
+To run the same setup locally: `npm run build`, then `NODE_ENV=production npm start`, and open http://localhost:5000.
 
 ## Screenshots
 
@@ -213,6 +256,11 @@ The backend tests need no MongoDB install: `mongodb-memory-server` downloads a `
 - **Verification:**
   - Claude Code ran the full stack against a real on-disk MongoDB and smoke-tested the API with `curl`.
   - It captured the screenshots with Playwright driving the local Edge browser. Reviewing those screenshots surfaced a time-zone bug in the seed data, which was then fixed.
+- **Hardening and review:** in a second pass I asked Claude Code to make the project production-quality.
+  - It added security hardening (Helmet, auth rate limiting, body-size limits), again test-first.
+  - It added validator unit tests and more component and page tests.
+  - It added a CI workflow and a one-service deployment blueprint.
+  - Its review of the admin UI found a real bug: the edit form re-sent every field, so editing a past event failed. That was fixed with a red → green pair of commits.
 - **Documentation:** this README and the test report were drafted by Claude Code and reviewed by me.
 
 Every commit that involved AI carries a `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` trailer.
