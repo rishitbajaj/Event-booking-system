@@ -26,6 +26,14 @@ describe('BookingModal', () => {
     expect(screen.getByLabelText('Number of tickets')).toHaveValue(2);
   });
 
+  it('lets the stepper reach every available seat (no hidden per-order cap)', async () => {
+    render(<BookingModal event={makeEvent({ seatsAvailable: 12 })} onConfirm={vi.fn()} onClose={vi.fn()} />);
+    const more = screen.getByRole('button', { name: 'More tickets' });
+    for (let i = 0; i < 11; i += 1) await userEvent.click(more);
+    expect(screen.getByLabelText('Number of tickets')).toHaveValue(12);
+    expect(more).toBeDisabled();
+  });
+
   it('blocks submission for a typed count above the seats available', async () => {
     render(<BookingModal event={makeEvent({ seatsAvailable: 2 })} onConfirm={vi.fn()} onClose={vi.fn()} />);
     const input = screen.getByLabelText('Number of tickets');
